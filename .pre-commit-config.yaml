@@ -1,7 +1,7 @@
 # See https://pre-commit.com for more information
 # See https://pre-commit.com/hooks.html for more hooks
 default_language_version:
-    python: python3.8  # pinned until pytype issue resolved
+    python: python3.11
 repos:
 -   repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0
@@ -26,11 +26,16 @@ repos:
     rev: 7.1.0
     hooks:
     -   id: flake8
--   repo: https://github.com/mattseymour/pre-commit-pytype
-    rev: '2023.5.8'
+-   repo: local
     hooks:
     -   id: pytype
-        args: ['--disable=pyi-error,import-error', '--exclude=tests']
+        name: pytype
+        entry: pytype
+        language: python
+        types: [python]
+        args: ['--config=pytype.cfg', '--disable=pyi-error,import-error', '--exclude=tests']
+        require_serial: true
+        additional_dependencies: ['pytype==2024.10.11']
 -   repo: https://github.com/pre-commit/mirrors-mypy
     rev: 'v1.10.1'
     hooks:
