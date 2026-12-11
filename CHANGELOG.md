@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Fixed visualise crashing with matplotlib 3.9+ (`cm.get_cmap` was removed)
+
 ## [0.13.0] - 2024-07-23
 
 ### Added
