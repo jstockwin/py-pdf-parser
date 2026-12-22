@@ -6,17 +6,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@master
-      - name: Install build packages
-        run: pip3 install twine==3.1.1 wheel==0.34.2
-      - name: Build package
-        run: python3 setup.py sdist bdist_wheel
-      - name: Check built package
-        run: twine check dist/*
-      - uses: actions/upload-artifact@v3
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
         with:
-          path: ./dist
+          python-version: "3.13"
+      - name: Install build packages
+        run: python -m pip install build twine
+      - name: Build package
+        run: python -m build
+      - name: Check built package
+        run: twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
 
   pypi-publish:
     needs: ["build"]
@@ -28,8 +32,11 @@ jobs:
       # IMPORTANT: this permission is mandatory for trusted publishing
       id-token: write
     steps:
-      - uses: actions/download-artifact@v3
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
       - name: Publish package distributions to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          packages_dir: artifact/
+          packages-dir: dist/
