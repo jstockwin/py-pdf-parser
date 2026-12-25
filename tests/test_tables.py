@@ -1,12 +1,14 @@
+from random import Random
 from unittest.mock import patch
 
 from py_pdf_parser.common import BoundingBox
-from py_pdf_parser.components import PDFElement
+from py_pdf_parser.components import PDFDocument, PDFElement
 from py_pdf_parser.exceptions import (
     InvalidTableError,
     InvalidTableHeaderError,
     TableExtractionError,
 )
+from py_pdf_parser.loaders import Page
 from py_pdf_parser.tables import (
     _are_elements_equal,
     _get_cols,
@@ -370,6 +372,47 @@ class TestTables(BaseTestCase):
         elements = document.elements
         for tolerance in (0, 1, 2.5, 100):
             with self.subTest(tolerance=tolerance):
+                self.assertEqual(
+                    _get_rows(elements, tolerance),
+                    {
+                        elements.horizontally_in_line_with(
+                            element, inclusive=True, tolerance=tolerance
+                        )
+                        for element in elements
+                    },
+                )
+                self.assertEqual(
+                    _get_cols(elements, tolerance),
+                    {
+                        elements.vertically_in_line_with(
+                            element,
+                            inclusive=True,
+                            all_pages=True,
+                            tolerance=tolerance,
+                        )
+                        for element in elements
+                    },
+                )
+
+    def test_extract_table_groups_match_in_line_with_random(self):
+        # Many small layouts, so that edges often touch each other and the page edges
+        random = Random(0)
+        for case in range(200):
+            pages = {}
+            for page_number in (1, 2):
+                elements = []
+                for _ in range(random.randint(1, 8)):
+                    x0, y0 = random.randint(-4, 12), random.randint(-4, 12)
+                    box = BoundingBox(
+                        x0, x0 + random.randint(0, 4), y0, y0 + random.randint(0, 4)
+                    )
+                    elements.append(FakePDFMinerTextElement(bounding_box=box))
+                pages[page_number] = Page(
+                    width=8, height=random.choice([4, 8]), elements=elements
+                )
+            elements = PDFDocument(pages).elements
+            tolerance = random.choice([0, 1])
+            with self.subTest(case=case):
                 self.assertEqual(
                     _get_rows(elements, tolerance),
                     {
