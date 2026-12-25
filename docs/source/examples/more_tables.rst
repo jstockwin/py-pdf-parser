@@ -93,7 +93,7 @@ The following code (click "show code" below to see it) loads the file, and assig
 Overview
 ........
 
-The tables in the example pdf are split into "Simple Tables" and "Non Simple Tables". For the simple tables, we will be able to use :meth:`~py_pdf_parser.tables.extract_simple_table`, otherwise we must use :meth:`~py_pdf_parser.tables.extract_table`. The former is much more efficient, and should be used when possible.
+The tables in the example pdf are split into "Simple Tables" and "Non Simple Tables". For the simple tables, we will be able to use :meth:`~py_pdf_parser.tables.extract_simple_table`, otherwise we must use :meth:`~py_pdf_parser.tables.extract_table`. The former is stricter, so it is a good choice when your table satisfies its conditions.
 
 In general, tables can become more complicated by having missing cells, or merged cells which go across multiple columns or multiple rows. In both cases, you will have to pass additional parameters to stop exceptions being raised when this is the case. This is to make the extraction more robust, and protect against unexpected outcomes.
 
@@ -101,7 +101,7 @@ To use :meth:`~py_pdf_parser.tables.extract_simple_table` we must have at least 
 
 To understand why: for each column element in the reference row and each row element in the reference column, :meth:`~py_pdf_parser.tables.extract_simple_table` will scan across from the row element (to get the row) and up/down from the column element (to get the column), and see if there is an element there. If there is, it is added to the table. Therefore, if there are gaps in the reference row/column, other elements may get missed. There is a check for this, so an exception will be raised if this is the case.
 
-This means :meth:`~py_pdf_parser.tables.extract_simple_table` takes time proportional to ``len(cols) + len(rows)``. Conversely,  :meth:`~py_pdf_parser.tables.extract_table` is at least ``len(cols) * len(rows)``, and if there are merged cells it will be even worse. (Note in reality the complexity is not quite this simple, but it should give you an idea of the difference.)
+For both functions, the time taken grows with the number of elements multiplied by the number of rows and columns, so filter down to the table before extracting it. If there are merged cells or the elements are poorly aligned, :meth:`~py_pdf_parser.tables.extract_table` will be slower.
 
 Below, we will work through increasingly complex examples to explain the functionality, and the steps involved.
 

@@ -1,4 +1,7 @@
+from unittest.mock import patch
+
 from py_pdf_parser.common import BoundingBox
+from py_pdf_parser.components import PDFElement
 from py_pdf_parser.exceptions import (
     InvalidTableError,
     InvalidTableHeaderError,
@@ -6,6 +9,8 @@ from py_pdf_parser.exceptions import (
 )
 from py_pdf_parser.tables import (
     _are_elements_equal,
+    _get_cols,
+    _get_rows,
     _validate_table_shape,
     add_header_to_table,
     extract_simple_table,
@@ -339,6 +344,112 @@ class TestTables(BaseTestCase):
                 [header_elem_5_different_text, header_elem_6],
             ],
             result,
+        )
+
+    def test_extract_table_groups_match_in_line_with(self):
+        # Overlapping, misaligned, zero-width and off-page elements over two pages
+        boxes = [
+            (0, 10, 80, 90),
+            (8, 25, 75, 85),
+            (20, 20, 60, 70),
+            (30, 45, 60, 90),
+            (30, 40, 40, 55),
+            (120, 130, 40, 55),
+            (0, 45, -20, -10),
+            (0, 45, 10, 20),
+        ]
+        document = create_pdf_document(
+            {
+                page_number: [
+                    FakePDFMinerTextElement(bounding_box=BoundingBox(*box))
+                    for box in page_boxes
+                ]
+                for page_number, page_boxes in {1: boxes, 2: boxes[::2]}.items()
+            }
+        )
+        elements = document.elements
+        for tolerance in (0, 1, 2.5, 100):
+            with self.subTest(tolerance=tolerance):
+                self.assertEqual(
+                    _get_rows(elements, tolerance),
+                    {
+                        elements.horizontally_in_line_with(
+                            element, inclusive=True, tolerance=tolerance
+                        )
+                        for element in elements
+                    },
+                )
+                self.assertEqual(
+                    _get_cols(elements, tolerance),
+                    {
+                        elements.vertically_in_line_with(
+                            element,
+                            inclusive=True,
+                            all_pages=True,
+                            tolerance=tolerance,
+                        )
+                        for element in elements
+                    },
+                )
+
+    def test_extract_table_does_not_scan_for_every_element(self):
+        num_rows, num_cols = 12, 8
+        document = create_pdf_document(
+            [
+                FakePDFMinerTextElement(
+                    bounding_box=BoundingBox(
+                        col * 10, col * 10 + 5, 95 - row * 8, 99 - row * 8
+                    ),
+                    text=f"{row},{col}",
+                )
+                for row in range(num_rows)
+                for col in range(num_cols)
+            ]
+        )
+        with patch.object(
+            PDFElement,
+            "partially_within",
+            autospec=True,
+            side_effect=PDFElement.partially_within,
+        ) as partially_within:
+            table = extract_table(document.elements, as_text=True)
+        self.assertEqual(
+            table,
+            [[f"{row},{col}" for col in range(num_cols)] for row in range(num_rows)],
+        )
+        # The in_line_with methods call this for every element, each time they are used
+        partially_within.assert_not_called()
+
+    def test_extract_table_large_tolerance_rounding(self):
+        # Shrinking this box by half its width gives x1 < x0, due to rounding
+        document = create_pdf_document(
+            [
+                FakePDFMinerTextElement(
+                    bounding_box=BoundingBox(3.395, 8.789, 69.422, 79.05), text="a"
+                )
+            ]
+        )
+        self.assertEqual(
+            extract_table(document.elements, as_text=True, tolerance=100), [["a"]]
+        )
+
+    def test_extract_table_skipped_page(self):
+        # Page 2 is not in the document, e.g. because it has no elements
+        document = create_pdf_document(
+            {
+                page_number: [
+                    FakePDFMinerTextElement(
+                        bounding_box=BoundingBox(x0, x0 + 5, 10, 15),
+                        text=f"{page_number},{x0}",
+                    )
+                    for x0 in (0, 10)
+                ]
+                for page_number in (1, 3)
+            }
+        )
+        self.assertEqual(
+            extract_table(document.elements, as_text=True),
+            [["1,0", "1,10"], ["3,0", "3,10"]],
         )
 
     def test_extract_table(self):
