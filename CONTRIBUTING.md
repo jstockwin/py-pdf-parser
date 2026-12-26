@@ -33,6 +33,11 @@ your time working on something that may not be accepted.
 When submitting a Pull Request, you will need to do the following things. There is a
 checklist in the template to help make sure you don't forget.
 
+The tests use pytest. You can run the full suite with
+`docker compose run --rm tests`, which is the same script that continuous integration
+runs. To run just some of the tests, use for example
+`docker compose run --rm tests pytest tests/test_filtering.py`.
+
 We run type checks using both pytpe and mypy. We also enforce code style using
 pycodestyle and black. You can run  `docker-compose run --rm lint` to check this.
 
