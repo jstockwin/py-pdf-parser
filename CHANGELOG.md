@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The test suite now runs with pytest instead of nose, which is no longer in the `test` extra
+
 ## [0.13.1] - 2026-12-22
 
 ### Changed

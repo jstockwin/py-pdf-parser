@@ -2,3 +2,6 @@
 profile = "black"
 known_typing = "typing"
 sections = "FUTURE,TYPING,STDLIB,THIRDPARTY,FIRSTPARTY,LOCALFOLDER"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
