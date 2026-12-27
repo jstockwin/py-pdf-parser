@@ -24,6 +24,11 @@ Py PDF Parser is good at extracting tables in PDFs, and allows you to write code
 
 If you're simply trying to extract all of the text from a PDF, other tools (e.g. https://textract.readthedocs.io/en/stable/python_package.html) may be more appropriate. Whilst you can still do this with Py PDF Parser, it is not designed to be a tool where you simply plug in a PDF and it spits it out in text format. Py PDF Parser is not a plug-and-play solution, but rather a tool to help you write code that extracts certain pieces of data from a structured PDF.
 
+Security
+--------
+
+Py PDF Parser is designed to be run on trusted PDFs only. It does not limit the time or memory used to process a file, so if you need to process untrusted PDFs you should isolate the process and apply your own limits. See the `security policy <https://github.com/jstockwin/py-pdf-parser/blob/master/SECURITY.md>`_ for details.
+
 Loading A PDF
 -------------
 
