@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The test suite now runs with pytest instead of nose, which is no longer in the `test` extra
 
+### Fixed
+- Fixed `load` and `load_file` raising `AttributeError` when no password was supplied
+  for an encrypted PDF
+
 ## [0.13.1] - 2026-12-22
 
 ### Changed
