@@ -1,5 +1,6 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Set
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Set, Tuple
 
+from bisect import bisect_left, bisect_right
 from itertools import chain
 
 from .exceptions import (
@@ -9,10 +10,10 @@ from .exceptions import (
     NoElementFoundError,
     TableExtractionError,
 )
+from .filtering import ElementList
 
 if TYPE_CHECKING:
     from .components import PDFElement
-    from .filtering import ElementList
 
 
 def extract_simple_table(
@@ -158,8 +159,15 @@ def extract_table(
     If you fail to satisfy any of the other conditions listed above, that case is not
     yet supported.
 
-    Note: If you satisfy the conditions to use extract_simple_table, then that should be
-    used instead, as it's much more efficient.
+    Note: If you satisfy the conditions to use extract_simple_table, consider using that
+    instead, as it is stricter: by default it raises an error if there are any gaps.
+
+    Note: The time taken grows with the number of elements multiplied by the number of
+    rows and columns, so filter down to the table before calling this function. If the
+    elements are poorly aligned, there can be as many rows or columns as elements. The
+    fix_element_in_multiple_rows and fix_element_in_multiple_cols options are slower
+    still when many elements overlap. If you parse untrusted documents, check the number
+    of elements first.
 
     Args:
         elements (ElementList): A list of elements to extract into a table.
@@ -190,17 +198,8 @@ def extract_table(
             (depending on the value of as_text).
     """
     table = []
-    rows = set()
-    cols = set()
-    for element in elements:
-        row = elements.horizontally_in_line_with(
-            element, inclusive=True, tolerance=tolerance
-        )
-        rows.add(row)
-        col = elements.vertically_in_line_with(
-            element, inclusive=True, all_pages=True, tolerance=tolerance
-        )
-        cols.add(col)
+    rows = _get_rows(elements, tolerance)
+    cols = _get_cols(elements, tolerance)
 
     # Check no element is in multiple rows or columns
     if fix_element_in_multiple_rows:
@@ -343,6 +342,85 @@ def _validate_table_shape(table: List[List[Any]]) -> None:
                 f"Table not rectangular, row 0 has {first_row_len} elements but row "
                 f"{idx + 1} has {len(row)}."
             )
+
+
+def _get_rows(elements: "ElementList", tolerance: float) -> Set["ElementList"]:
+    """
+    Returns the distinct results of calling `elements.horizontally_in_line_with(element,
+    inclusive=True, tolerance=tolerance)` for every element.
+    """
+    elements_by_page: Dict[int, List["PDFElement"]] = {}
+    for element in elements:
+        elements_by_page.setdefault(element.page_number, []).append(element)
+
+    rows = set()
+    for page_number, page_elements in elements_by_page.items():
+        page_width = elements.document.get_page(page_number).width
+        spans = []
+        candidates = []
+        for element in page_elements:
+            box = element.bounding_box
+            spans.append((box.y0, box.y1))
+            if box.x1 >= 0 and box.x0 <= page_width:
+                candidates.append((box.y0, box.y1, element._index))
+        for indexes in _group_overlapping(spans, candidates, tolerance):
+            rows.add(ElementList(elements.document, indexes))
+    return rows
+
+
+def _get_cols(elements: "ElementList", tolerance: float) -> Set["ElementList"]:
+    """
+    Returns the distinct results of calling `elements.vertically_in_line_with(element,
+    inclusive=True, all_pages=True, tolerance=tolerance)` for every element.
+    """
+    page_heights: Dict[int, float] = {}
+    spans = []
+    candidates = []
+    for element in elements:
+        page_number = element.page_number
+        if page_number not in page_heights:
+            page_heights[page_number] = elements.document.get_page(page_number).height
+        box = element.bounding_box
+        spans.append((box.x0, box.x1))
+        if box.y1 >= 0 and box.y0 <= page_heights[page_number]:
+            candidates.append((box.x0, box.x1, element._index))
+    return {
+        ElementList(elements.document, indexes)
+        for indexes in _group_overlapping(spans, candidates, tolerance)
+    }
+
+
+def _group_overlapping(
+    spans: List[Tuple[float, float]],
+    candidates: List[Tuple[float, float, int]],
+    tolerance: float,
+) -> Iterator[Set[int]]:
+    """
+    For each (start, end) span, finds the indexes of the (start, end, index) candidates
+    which overlap it by at least `tolerance`, and yields the distinct results.
+
+    A candidate overlaps a span if it starts before the span ends, and does not end
+    before the span starts. This means the result only depends on how many candidates
+    satisfy each of these, which we can look up in sorted lists. The candidates are then
+    only scanned once per distinct result, rather than once per span.
+    """
+    candidates = sorted(candidates)
+    starts = [start for start, _, _ in candidates]
+    ends = sorted(end for _, end, _ in candidates)
+
+    seen: Set[Tuple[int, int]] = set()
+    for start, end in spans:
+        span_tolerance = min((end - start) / 2, tolerance)
+        start, end = start + span_tolerance, end - span_tolerance
+        num_started = bisect_right(starts, end)
+        key = (num_started, bisect_left(ends, start))
+        if key not in seen:
+            seen.add(key)
+            yield {
+                index
+                for _, candidate_end, index in candidates[:num_started]
+                if candidate_end >= start
+            }
 
 
 def _fix_rows(rows: Set["ElementList"], elements: "ElementList") -> None:
