@@ -5,20 +5,20 @@ trap clean_pyc EXIT
 
 echo ''
 echo '#######################################################################'
-echo '#                          Running nosetests                          #'
+echo '#                          Running pytest                             #'
 echo '#######################################################################'
-xvfb-run nosetests $PROJECT_DIR
+xvfb-run pytest
 
 TEST_STATUS=$?
 if [[ ("$TEST_STATUS" == 0) ]]; then
   echo '#######################################################################'
-  echo '#                          nosetests succeded                         #'
+  echo '#                           pytest succeeded                          #'
   echo '#######################################################################'
   exit 0
 else
   echo ''
   echo '#######################################################################'
-  echo '#                          nosetests failed    !                      #'
+  echo '#                           pytest failed    !                        #'
   echo '#######################################################################'
   exit 1
 fi

@@ -21,6 +21,9 @@ class FakePDFMinerIterator:
         self.font_name = font_name
         self.font_size = font_size
 
+    def __iter__(self):
+        return self
+
     def __next__(self):
         if self.finished:
             raise StopIteration()

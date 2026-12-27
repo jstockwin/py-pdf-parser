@@ -27,6 +27,15 @@ class LoadersTest(TestCase):
         with self.assertRaises(PDFPasswordIncorrect):
             load_file(file_path, password="wrong_password")
 
+    def test_load_protected_file_without_password(self):
+        file_path = os.path.join(
+            os.path.dirname(__file__), "data", "pdfs", "test_protected.pdf"
+        )
+        with self.assertRaises(PDFPasswordIncorrect):
+            load_file(file_path)
+        with self.assertRaises(PDFPasswordIncorrect):
+            load_file(file_path, password=None)
+
     def test_load(self):
         file_path = os.path.join(os.path.dirname(__file__), "data", "pdfs", "test.pdf")
         with open(file_path, "rb") as in_file:
