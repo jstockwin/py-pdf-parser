@@ -55,8 +55,8 @@ def load(
         pdf_file (io): The PDF file.
         pdf_file_path (str, optional): Passed to `PDFDocument`. See the documentation
             for `PDFDocument`.
-        password (str, optional): Password for the encrypted PDF. Required if the
-            PDF is encrypted.
+        password (str, optional): Password to open the PDF. If omitted or set to
+            ``None``, the empty string is used, matching PDF Miner's default.
         la_params (dict): The layout parameters passed to PDF Miner for analysis. See
             the PDFMiner documentation here:
             https://pdfminersix.readthedocs.io/en/latest/reference/composable.html#laparams.
@@ -67,6 +67,8 @@ def load(
     Returns:
         PDFDocument: A PDFDocument with the file loaded.
     """
+    if password is None:
+        password = ""
     if la_params is None:
         la_params = {}
     la_params = {**DEFAULT_LA_PARAMS, **la_params}
