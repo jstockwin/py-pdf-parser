@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added an example of removing repeated table headers with `remove_duplicate_header_rows`.
+
 ### Changed
 - Moved the package metadata from `setup.py` to `pyproject.toml`. It now requires Python 3.8 or newer, the oldest version we test
 

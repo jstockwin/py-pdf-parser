@@ -268,3 +268,23 @@ If you had e.g. a footer that broke the table in two, simply ensure these elemen
 
    >>> table
    [['Heading 1', 'Heading 2', 'Heading 3', 'Heading 4'], ['A', '1', 'A', '1'], ['B', '2', 'B', '2'], ['C', '3', 'C', '3']]
+
+If a table repeats its header on each page, pass ``remove_duplicate_header_rows=True`` to :func:`~py_pdf_parser.tables.extract_simple_table` or :func:`~py_pdf_parser.tables.extract_table`.
+Both functions keep the first row and skip later rows when every cell matches the text and font of the corresponding cell in the first row.
+
+The last table in the example PDF has only one header. To see the option in action, use ``|`` to combine the first and last tables, which have the same headings and data.
+
+.. code-block:: python
+
+   combined = simple_table_elements | over_the_page_elements
+   rows = tables.extract_simple_table(combined, as_text=True)
+   rows_with_one_header = tables.extract_simple_table(
+       combined, as_text=True, remove_duplicate_header_rows=True
+   )
+
+::
+
+   >>> len(rows), len(rows_with_one_header)
+   (8, 7)
+
+Only the second header is removed. Both copies of the three data rows remain.
