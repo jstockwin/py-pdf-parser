@@ -6,12 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Fixed the Read the Docs build so the API reference can be generated without GUI dependencies.
+
+## [0.13.2] - 2026-12-28
+
 ### Changed
 - The test suite now runs with pytest instead of nose, which is no longer in the `test` extra
 - `extract_table` is much faster on large tables, as it avoids comparing every element with every other element when they are well aligned. Thanks to Yassin Yamada for discovering this ([#404](https://github.com/jstockwin/py-pdf-parser/issues/404))
 
 ### Fixed
-- Fixed the Read the Docs build so the API reference can be generated without GUI dependencies.
 - Fixed `load` and `load_file` raising `AttributeError` when no password was supplied
   for an encrypted PDF
 - `extract_table` no longer raises `PageNotFoundError` if the table spans a page which is not in the document
