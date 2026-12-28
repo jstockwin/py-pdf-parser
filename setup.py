@@ -15,7 +15,7 @@ ROOT_DIR = os.path.dirname(__file__)
 setup(
     name="py-pdf-parser",
     packages=find_packages(exclude=["tests", "tests.*", "docs", "docs.*"]),
-    version="0.13.1",
+    version="0.13.2",
     url="https://github.com/jstockwin/py-pdf-parser",
     license="MIT",
     description="A tool to help extracting information from structured PDFs.",
