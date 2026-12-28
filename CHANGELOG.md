@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Added an example of removing repeated table headers with `remove_duplicate_header_rows`.
 
+## [0.13.2] - 2026-12-28
+
 ### Changed
 - The test suite now runs with pytest instead of nose, which is no longer in the `test` extra
 - `extract_table` is much faster on large tables, as it avoids comparing every element with every other element when they are well aligned. Thanks to Yassin Yamada for discovering this ([#404](https://github.com/jstockwin/py-pdf-parser/issues/404))
