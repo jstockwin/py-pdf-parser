@@ -17,7 +17,7 @@ setup(
     packages=find_packages(exclude=["tests", "tests.*", "docs", "docs.*"]),
     version="0.13.1",
     url="https://github.com/jstockwin/py-pdf-parser",
-    license="BSD",
+    license="MIT",
     description="A tool to help extracting information from structured PDFs.",
     long_description=open(os.path.join(ROOT_DIR, "README.md")).read(),
     long_description_content_type="text/markdown",
