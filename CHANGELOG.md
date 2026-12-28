@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Moved the package metadata from `setup.py` to `pyproject.toml`. It now requires Python 3.8 or newer, the oldest version we test
+
+### Fixed
+- The package metadata now says the license is MIT, matching the `LICENSE` file, rather than BSD
+
 ## [0.13.2] - 2026-12-28
 
 ### Changed
