@@ -62,3 +62,18 @@ html_static_path: List[str] = []
 
 
 # -- Extension configuration -------------------------------------------------
+
+if os.environ.get("READTHEDOCS") == "True":
+    from importlib.metadata import version as package_version
+
+    version = package_version("py-pdf-parser")
+    # Autodoc needs the visualise function but does not open its GUI.
+    autodoc_mock_imports = [
+        "PIL",
+        "matplotlib",
+        "numpy",
+        "pyvoronoi",
+        "shapely",
+        "tkinter",
+        "wand",
+    ]
