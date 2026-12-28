@@ -199,3 +199,12 @@ class TestSimpleMemo(BaseTestCase):
                 ["C", "3", "C", "3"],
             ],
         )
+
+        # Repeated headers
+        combined = simple_table_elements | over_the_page_elements
+        rows = tables.extract_simple_table(combined, as_text=True)
+        rows_with_one_header = tables.extract_simple_table(
+            combined, as_text=True, remove_duplicate_header_rows=True
+        )
+        self.assertListEqual(rows, table + table)
+        self.assertListEqual(rows_with_one_header, table + table[1:])
