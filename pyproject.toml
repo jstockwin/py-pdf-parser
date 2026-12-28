@@ -1,3 +1,54 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py-pdf-parser"
+version = "0.13.2"
+description = "A tool to help extracting information from structured PDFs."
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [{ name = "Jake Stockwin", email = "jstockwin@gmail.com" }]
+classifiers = [
+    # Replace this with `license = "MIT"` once Python 3.8 is dropped, as that needs a
+    # version of setuptools which doesn't support 3.8.
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "pdfminer.six==20220524",
+    "docopt==0.6.2",
+    "wand==0.6.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "matplotlib==3.5.1",
+    "pillow==9.2.0",
+    "pyvoronoi==1.0.7",
+    "shapely==1.8.2",
+]
+test = [
+    "ddt==1.6.0",
+    "matplotlib==3.5.1",
+    "mock==4.0.3",
+    "pillow==9.2.0",
+    "pytest==8.3.5",
+    "recommonmark==0.7.1",
+    "sphinx-autobuild==2021.3.14",
+    "sphinx-rtd-theme==1.0.0",
+    "Sphinx==5.2.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/jstockwin/py-pdf-parser"
+Documentation = "https://py-pdf-parser.readthedocs.io/en/latest/"
+Changelog = "https://github.com/jstockwin/py-pdf-parser/blob/master/CHANGELOG.md"
+Issues = "https://github.com/jstockwin/py-pdf-parser/issues"
+
+[tool.setuptools.packages.find]
+include = ["py_pdf_parser*"]
+
 [tool.isort]
 profile = "black"
 known_typing = "typing"
