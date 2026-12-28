@@ -1066,6 +1066,20 @@ class TestFiltering(BaseTestCase):
         self.assertIn(self.elem_list[4], result)
         self.assertIn(self.elem_list[5], result)
 
+    def test_after_on_empty_element_list(self):
+        empty = self.elem_list.filter_by_tag("non_existent_tag")
+        self.assertEqual(len(empty), 0)
+
+        for inclusive in (False, True):
+            with self.subTest(inclusive=inclusive):
+                result = empty.after(self.elem_list[3], inclusive=inclusive)
+                self.assertIsInstance(result, ElementList)
+                self.assertEqual(len(result), 0)
+
+        default_result = empty.after(self.elem_list[3])
+        self.assertIsInstance(default_result, ElementList)
+        self.assertEqual(len(default_result), 0)
+
     def test_between(self):
         result = self.elem_list.between(self.elem_list[2], self.elem_list[5])
 
