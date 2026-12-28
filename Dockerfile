@@ -27,8 +27,10 @@ WORKDIR $PROJECT_DIR
 ADD ./imagemagick_policy.xml /etc/ImageMagick-6/policy.xml
 
 # Install requirements
-ADD ./setup.py $PROJECT_DIR/setup.py
+ADD ./pyproject.toml $PROJECT_DIR/pyproject.toml
 ADD ./README.md $PROJECT_DIR/README.md
+# The package needs to exist for the editable install to find it
+ADD ./py_pdf_parser/__init__.py $PROJECT_DIR/py_pdf_parser/__init__.py
 RUN --mount=type=cache,target=/root/.cache/pip pip3 install -e $PROJECT_DIR[dev]
 RUN --mount=type=cache,target=/root/.cache/pip pip3 install -e $PROJECT_DIR[test]
 RUN chown -R app_user:app_user $VIRTUAL_ENV_DIR
