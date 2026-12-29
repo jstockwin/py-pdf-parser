@@ -8,4 +8,5 @@ Welcome to PDF Parser's documentation!
    overview
    examples/index
    reference/index
+   compatibility
    CHANGELOG.md

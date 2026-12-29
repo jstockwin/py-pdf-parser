@@ -5,6 +5,7 @@ Reference
 
    common
    components
+   exceptions
    filtering
    loaders
    sectioning
