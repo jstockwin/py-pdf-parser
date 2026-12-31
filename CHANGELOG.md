@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added a compatibility page to the documentation, listing the public API and how we will handle versioning and deprecations from 1.0
+- Added the exceptions to the reference documentation
+
 ### Changed
 - Moved the package metadata from `setup.py` to `pyproject.toml`. It now requires Python 3.8 or newer, the oldest version we test
 
