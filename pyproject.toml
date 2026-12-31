@@ -17,8 +17,6 @@ classifiers = [
 ]
 dependencies = [
     "pdfminer.six==20220524",
-    "docopt==0.6.2",
-    "wand==0.6.10",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +25,7 @@ dev = [
     "pillow==9.2.0",
     "pyvoronoi==1.0.7",
     "shapely==1.8.2",
+    "wand==0.6.10",
 ]
 test = [
     "ddt==1.6.0",
