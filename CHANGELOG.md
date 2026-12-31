@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The package metadata now says the license is MIT, matching the `LICENSE` file, rather than BSD
+- `PDFElement.font_size` now uses the size reported by PDFMiner for vertical fonts.
+  This can change font mappings and size filters for vertical text ([#92](https://github.com/jstockwin/py-pdf-parser/issues/92))
 
 ## [0.13.2] - 2026-12-28
 
