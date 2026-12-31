@@ -22,7 +22,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "matplotlib==3.5.1",
-    "pillow==9.2.0",
+    "pillow==12.3.0",
     "pyvoronoi==1.0.7",
     "shapely==1.8.2",
     "wand==0.6.10",
@@ -31,7 +31,7 @@ test = [
     "ddt==1.6.0",
     "matplotlib==3.5.1",
     "mock==4.0.3",
-    "pillow==9.2.0",
+    "pillow==12.3.0",
     "pytest==8.3.5",
     "recommonmark==0.7.1",
     "sphinx-autobuild==2021.3.14",
