@@ -143,12 +143,12 @@ top to bottom, but in each column individually.
 
    from py_pdf_parser.loaders import load_file
 
-   document = load_file("columns.pdf")
+   file_path = "columns.pdf"
 
    def column_ordering_function(elements):
        """
-       The first entry in the key is False for colum 1, and Tru for column 2. The second
-       and third keys just give left to right, top to bottom.
+       Read the left column first, then the right. Within each column, read from
+       top to bottom and from left to right.
        """
        return sorted(elements, key=lambda elem: (elem.x0 > 300, -elem.y0, elem.x0))
 
@@ -161,3 +161,37 @@ which returns the elements in the correct order:
 ::
 
    ['Column 1 Title', 'Here is some column 1 text.', 'Col 1 left', 'Col 1 right', 'Column 2 Title', 'Here is some column 2 text.', 'Col 2 left', 'Col 2 right']
+
+.. _table-across-page-columns:
+
+A table split across page columns
+.................................
+
+Suppose the four labels at the bottom of ``columns.pdf`` form two rows of a table,
+one in each page column. Although ``element_ordering`` puts the left column first,
+:func:`~py_pdf_parser.tables.extract_table` groups cells by their positions.
+Since all four labels are at the same height, extracting them together gives one
+row with four cells.
+
+Extract each part separately and append the rows in reading order. In this example,
+only the table cells use 12-point text, and the gap between the page columns is
+at ``x = 300``.
+
+.. code-block:: python
+
+   from py_pdf_parser.tables import extract_table
+
+   cells = document.elements.filter_by_font_size(12)
+   left = cells.filter(lambda element: element.bounding_box.x0 <= 300)
+   rows = extract_table(left, as_text=True)
+   rows.extend(extract_table(cells - left, as_text=True))
+   print(rows)
+
+This gives two rows with two cells each.
+
+::
+
+   [['Col 1 left', 'Col 1 right'], ['Col 2 left', 'Col 2 right']]
+
+For a table that spans several pages, split the cells on each page separately
+so that the right column of one page comes before the left column of the next.
