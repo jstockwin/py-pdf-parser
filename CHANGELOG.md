@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Moved the package metadata from `setup.py` to `pyproject.toml`. It now requires Python 3.8 or newer, the oldest version we test
+- `wand` is now only installed with the `dev` extra, as only the visualise tool uses it. Installing `py-pdf-parser` on its own no longer needs it
+
+### Removed
+- Removed the `docopt` dependency, which was not used
 
 ### Fixed
 - The package metadata now says the license is MIT, matching the `LICENSE` file, rather than BSD
