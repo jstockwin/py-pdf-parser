@@ -13,41 +13,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Cache Docker layers
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          path: /tmp/.buildx-cache
-          key: ${{ runner.os }}-buildx-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-buildx-
-      - name: Build the tests docker container
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          tags: jstockwin/py-pdf-parser-test:test
-          cache-from: type=local,src=/tmp/.buildx-cache
-          cache-to: type=local,dest=/tmp/.buildx-cache-new
-          load: true
-        # This ugly bit is necessary if you don't want your cache to grow forever
-        # till it hits GitHub's limit of 5GB.
-        # Temp fix
-        # https://github.com/docker/build-push-action/issues/252
-        # https://github.com/moby/buildkit/issues/1896
-      - name: Move cache
+          python-version: "3.11"
+      - name: Install system packages for the visualise tool
         run: |
-          rm -rf /tmp/.buildx-cache
-          mv /tmp/.buildx-cache-new /tmp/.buildx-cache
-      - name: Run test
-        run: |  # Note we need '-uroot' so user has permissions to github.workspace
-          docker run --rm -uroot --volume ${{ github.workspace }}:/py-pdf-parser \
-          jstockwin/py-pdf-parser-test:test .github/scripts/test.sh
+          sudo apt-get update
+          sudo apt-get install --yes ghostscript libmagickwand-dev python3-tk xvfb
+      - name: Install the package with all extras
+        run: python -m pip install --editable .[dev,test]
+      - name: Run tests
+        run: xvfb-run python -m pytest
       - name: Check docs build correctly
-        run: docker run --rm jstockwin/py-pdf-parser-test:test .github/scripts/docs.sh
+        run: make --directory docs html SPHINXOPTS="-W"
 
-  # Tests the core package on newer Pythons. The visualise tests are left out, as the
-  # pinned versions of its dependencies don't install on these. They run in the Docker
-  # image above.
+  # Checks that the core package works on every supported Python version without the
+  # dev extra. The visualise tests need that extra, so they only run in the job above.
   python-versions:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest

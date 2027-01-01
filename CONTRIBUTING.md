@@ -33,13 +33,28 @@ your time working on something that may not be accepted.
 When submitting a Pull Request, you will need to do the following things. There is a
 checklist in the template to help make sure you don't forget.
 
-The tests use pytest. You can run the full suite with
-`docker compose run --rm tests`, which is the same script that continuous integration
-runs. To run just some of the tests, use for example
-`docker compose run --rm tests pytest tests/test_filtering.py`.
+To get set up, install the package with all of its extras, ideally in a virtual
+environment. You will need Python 3.11 or newer.
 
-We run type checks using both pytpe and mypy. We also enforce code style using
-pycodestyle and black. You can run  `docker-compose run --rm lint` to check this.
+```
+pip install --editable ".[dev,test]"
+```
+
+The visualise tool also needs tkinter, ImageMagick and Ghostscript. On Ubuntu, you can
+install them with `sudo apt-get install ghostscript libmagickwand-dev python3-tk`.
+
+The tests use pytest. You can run the full suite with `pytest`, or just some of the
+tests with, for example, `pytest tests/test_filtering.py`. The visualise tests open a
+window, so if you don't have a display use `xvfb-run pytest`. If you haven't installed
+the packages for the visualise tool, you can skip its tests with
+`pytest --ignore tests/test_visualise.py`.
+
+You can build the docs with `make --directory docs html`, or use
+`make --directory docs livehtml` to host them on port 8000 and watch for changes.
+
+We run type checks using both pytype and mypy. We also enforce code style using flake8,
+isort and black. You can check all of these with
+[pre-commit](https://pre-commit.com/), by running `pre-commit run --all-files`.
 
 * Provide a good description of the change, and the reason for it.
 * Ensure the tests, type checks, and linting passes (this is done by continuous
