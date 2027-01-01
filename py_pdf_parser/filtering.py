@@ -751,6 +751,8 @@ class ElementList(Iterable):
         Returns:
             ElementList: The filtered list.
         """
+        if not self.indexes:
+            return ElementList(self.document, set())
         new_indexes = set(range(element._index + 1, max(self.indexes) + 1))
         if inclusive:
             new_indexes.add(element._index)
