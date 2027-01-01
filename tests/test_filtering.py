@@ -329,6 +329,13 @@ class TestFiltering(BaseTestCase):
             self.elem_list[5], self.elem_list.filter_by_sections("foo_0", "foo_1")
         )
 
+        # Sections which do not exist should be skipped
+        self.assertEqual(len(self.elem_list.filter_by_sections("bar_0")), 0)
+        self.assertEqual(
+            self.elem_list.filter_by_sections("foo_0", "bar_0"),
+            self.elem_list.filter_by_section("foo_0"),
+        )
+
     def test_ignore_elements(self):
         self.elem_list.ignore_elements()
         self.assertTrue(self.elem_list[0].ignored)
