@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed the `docopt` dependency, which was not used
 
 ### Fixed
+- Fixed the multiple-column example reusing the path to `grid.pdf`. It now loads
+  `columns.pdf` and shows how to extract a table split across page columns ([#153](https://github.com/jstockwin/py-pdf-parser/issues/153))
 - The package metadata now says the license is MIT, matching the `LICENSE` file, rather than BSD
 
 ## [0.13.2] - 2026-12-28

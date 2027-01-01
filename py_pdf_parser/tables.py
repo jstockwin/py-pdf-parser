@@ -156,6 +156,10 @@ def extract_table(
     column which contains no elements, and a single cell cannot contain multiple
     elements.
 
+    Changing ``element_ordering`` cannot separate cells at the same height into
+    different rows. If the table continues in a second column on the same page,
+    extract each part separately as shown in :ref:`table-across-page-columns`.
+
     If you fail to satisfy any of the other conditions listed above, that case is not
     yet supported.
 

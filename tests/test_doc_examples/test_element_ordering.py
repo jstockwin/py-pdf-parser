@@ -2,6 +2,7 @@ import os
 
 from py_pdf_parser.components import ElementOrdering
 from py_pdf_parser.loaders import load_file
+from py_pdf_parser.tables import extract_table
 from tests.base import BaseTestCase
 
 
@@ -96,4 +97,13 @@ class TestSimpleMemo(BaseTestCase):
                 "Col 2 left",
                 "Col 2 right",
             ],
+        )
+
+        # The two rows are at the same height in different page columns.
+        cells = document.elements.filter_by_font_size(12)
+        left = cells.filter(lambda element: element.bounding_box.x0 <= 300)
+        rows = extract_table(left, as_text=True)
+        rows.extend(extract_table(cells - left, as_text=True))
+        self.assertListEqual(
+            rows, [["Col 1 left", "Col 1 right"], ["Col 2 left", "Col 2 right"]]
         )
