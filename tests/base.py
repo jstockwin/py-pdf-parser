@@ -6,7 +6,7 @@ import os
 import tkinter as tk
 from unittest import TestCase
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 if TYPE_CHECKING:
     from pdfminer.layout import LTComponent
@@ -87,6 +87,14 @@ class BaseVisualiseTestCase(BaseTestCase):
 
     WRITE_NEW_TEST_IMAGES = False
 
+    # The size of the screenshots, in inches. We set this as otherwise it would depend
+    # on the size of the toolbar, which depends on the fonts on your system.
+    IMAGE_SIZE = (18, 10)
+
+    # How much the colour of any pixel can differ, out of 255. Different versions of
+    # Ghostscript draw the edges of the text in the PDF slightly differently.
+    MAX_PIXEL_DIFFERENCE = 64
+
     def setUp(self):
         self.root = tk.Tk()
         self.pump_events()
@@ -105,21 +113,28 @@ class BaseVisualiseTestCase(BaseTestCase):
         root_path = os.path.join(os.path.dirname(__file__), "data", "images")
         existing_file_path = os.path.join(root_path, f"{image_name}.png")
         new_file_path = os.path.join(root_path, f"{image_name}-new.png")
+        figure = visualiser._PDFVisualiser__fig
+        figure.set_size_inches(*self.IMAGE_SIZE, forward=False)
 
         # Check if file exists (write if not)
         if not os.path.isfile(existing_file_path):
             if not self.WRITE_NEW_TEST_IMAGES:
                 self.fail(f"Could not find existing image for {image_name=}. Set ")
 
-            visualiser._PDFVisualiser__fig.savefig(existing_file_path)
+            figure.savefig(existing_file_path)
 
-        # Check images are identical (fail if not)
+        # Check images are the same (fail if not)
         existing_image = Image.open(existing_file_path)
 
-        visualiser._PDFVisualiser__fig.savefig(new_file_path)
+        figure.savefig(new_file_path)
         new_image = Image.open(new_file_path)
 
-        if new_image.tobytes() != existing_image.tobytes():
+        self.assertEqual(new_image.size, existing_image.size)
+        difference = ImageChops.difference(
+            new_image.convert("RGB"), existing_image.convert("RGB")
+        )
+        max_difference = max(highest for _, highest in difference.getextrema())
+        if max_difference > self.MAX_PIXEL_DIFFERENCE:
             self.fail(f"Images differ for {image_name=}.")
 
         os.remove(new_file_path)

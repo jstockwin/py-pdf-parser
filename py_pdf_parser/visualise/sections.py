@@ -175,7 +175,7 @@ class SectionVisualiser:
         # Merged line is either a MultiLineString which means we need to draw multiple
         # lines, or it is a LineString which means we only need to draw one.
         if isinstance(merged_line, geometry.MultiLineString):
-            for line in merged_line:
+            for line in merged_line.geoms:
                 xs, ys = self.__simplify_outlines(line)
                 self.__ax.plot(xs, ys, **kwargs)
                 kwargs.pop(
@@ -229,7 +229,7 @@ class SectionVisualiser:
 
         pv = pyvoronoi.Pyvoronoi(10)
         for segment in all_segments:
-            pv.AddSegment(segment)
+            pv.AddSegment(list(segment))
 
         pv.Construct()
         return pv, all_segments
