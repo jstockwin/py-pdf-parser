@@ -634,7 +634,9 @@ class ElementList(Iterable):
         )
         results = self.filter_partially_within_bounding_box(bounding_box, page_number)
         if all_pages:
-            for page_num in range(self[0].page_number, self[-1].page_number + 1):
+            # Only check pages which we have elements on. Pages can be missing from the
+            # document, since pages without any elements are skipped when loading.
+            for page_num in sorted(set(elem.page_number for elem in self)):
                 page = self.document.get_page(page_num)
                 if page.page_number == page_number:
                     # Already handled page containing element

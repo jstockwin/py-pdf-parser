@@ -898,6 +898,31 @@ class TestFiltering(BaseTestCase):
             any_order=True,
         )
 
+    def test_vertically_in_line_with_all_pages_missing_page(self):
+        elem1 = FakePDFMinerTextElement(bounding_box=BoundingBox(0, 5, 0, 5))
+        elem2 = FakePDFMinerTextElement(bounding_box=BoundingBox(0, 5, 0, 5))
+        elem3 = FakePDFMinerTextElement(bounding_box=BoundingBox(6, 10, 0, 5))
+
+        # There is no page 2, as happens when a page has no elements
+        page1 = Page(elements=[elem1], width=100, height=100)
+        page3 = Page(elements=[elem2, elem3], width=100, height=100)
+        doc = PDFDocument(pages={1: page1, 3: page3})
+        elem_list = doc.elements
+
+        pdf_elem1 = self.extract_element_from_list(elem1, elem_list)
+        pdf_elem2 = self.extract_element_from_list(elem2, elem_list)
+
+        result = elem_list.vertically_in_line_with(pdf_elem1, all_pages=True)
+        self.assertEqual(len(result), 1)
+        self.assertIn(pdf_elem2, result)
+
+    def test_vertically_in_line_with_all_pages_empty_list(self):
+        empty_list = self.elem_list.filter_by_text_equal("not in the document")
+        self.assertEqual(len(empty_list), 0)
+
+        result = empty_list.vertically_in_line_with(self.elem_list[0], all_pages=True)
+        self.assertEqual(len(result), 0)
+
     @patch.object(PDFElement, "partially_within", autospec=True)
     def test_horizontally_in_line_with(self, partially_within_mock):
         partially_within_mock.side_effect = (

@@ -61,6 +61,29 @@ class TestTables(BaseTestCase):
         with self.assertRaises(TableExtractionError):
             extract_simple_table(elem_list)
 
+    def test_extract_simple_table_missing_page(self):
+        # Checks a table which continues after a page which is not in the document, as
+        # happens when a page has no elements
+        #
+        # Page 1:
+        #       elem_1      elem_2
+        # Page 3:
+        #       elem_3      elem_4
+        #
+        elem_1 = FakePDFMinerTextElement(bounding_box=BoundingBox(0, 5, 0, 5))
+        elem_2 = FakePDFMinerTextElement(bounding_box=BoundingBox(6, 10, 0, 5))
+        elem_3 = FakePDFMinerTextElement(bounding_box=BoundingBox(0, 5, 0, 5))
+        elem_4 = FakePDFMinerTextElement(bounding_box=BoundingBox(6, 10, 0, 5))
+
+        page_1 = Page(elements=[elem_1, elem_2], width=100, height=100)
+        page_3 = Page(elements=[elem_3, elem_4], width=100, height=100)
+        document = PDFDocument(pages={1: page_1, 3: page_3})
+
+        result = extract_simple_table(document.elements)
+        self.assert_original_element_list_list_equal(
+            [[elem_1, elem_2], [elem_3, elem_4]], result
+        )
+
     def test_extract_simple_table_with_gaps(self):
         #       elem_1      elem_2      elem_3
         #       elem_4      elem_5

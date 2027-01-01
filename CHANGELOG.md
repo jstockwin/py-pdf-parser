@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The package metadata now says the license is MIT, matching the `LICENSE` file, rather than BSD
+- `vertically_in_line_with` with `all_pages=True`, and therefore `extract_simple_table`, no longer raises `PageNotFoundError` if the elements span a page which is not in the document
+- `vertically_in_line_with` with `all_pages=True` no longer raises `IndexError` on an empty `ElementList`
 
 ## [0.13.2] - 2026-12-28
 
