@@ -187,8 +187,9 @@ class PDFElement:
         """
         The size of the font.
 
-        This will be taken from the pdf itself, using the most common size within all
-        the characters in the element.
+        This is the most common character size reported by PDFMiner, rounded after
+        counting. PDFMiner uses the character width for vertical fonts and the
+        height for horizontal fonts.
 
         Returns:
             float: The font size of the element, rounded to the font_size_precision of
@@ -199,7 +200,7 @@ class PDFElement:
 
         counter = Counter(
             (
-                character.height
+                getattr(character, "size", character.height)
                 for line in self.original_element
                 for character in line
                 if hasattr(character, "height")
