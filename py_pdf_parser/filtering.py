@@ -348,7 +348,7 @@ class ElementList(Iterable):
         new_indexes: Set[int] = set()
         for section_str in section_strs:
             try:
-                section = self.document.sectioning.sections_dict[section_str]
+                section = self.document.sectioning.get_section(section_str)
                 new_indexes |= set(element._index for element in section.elements)
             except SectionNotFoundError:
                 # This section doesn't exist. That's fine, keep checking the other ones.

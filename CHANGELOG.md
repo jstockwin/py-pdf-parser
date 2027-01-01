@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The package metadata now says the license is MIT, matching the `LICENSE` file, rather than BSD
+- `filter_by_sections` now skips sections which do not exist, as `filter_by_section` does, rather than raising `KeyError`
 
 ## [0.13.2] - 2026-12-28
 
